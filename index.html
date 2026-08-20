@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Prompt Engineering — Black Classic Lightning Quiz</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box}
+:root{--bg:#050505;--panel:#11110f;--gold:#d4af67;--gold2:#f3dca5;--white:#f7f1e5;--muted:#aaa397;--green:#8fbd7c;--red:#ce7770;--line:#342e25}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 10% 10%,rgba(212,175,103,.12),transparent 25%),radial-gradient(circle at 90% 90%,rgba(206,119,112,.08),transparent 25%),#030303;color:var(--white);font-family:Inter,Arial,sans-serif}
+.app{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+.card{width:min(1120px,97vw);min-height:720px;position:relative;overflow:hidden;background:linear-gradient(145deg,#151411,#070707 60%,#12110e);border:1px solid rgba(212,175,103,.7);border-radius:7px;box-shadow:0 30px 100px rgba(0,0,0,.85),0 0 40px rgba(212,175,103,.08)}
+.card:before{content:"";position:absolute;inset:10px;border:1px solid rgba(212,175,103,.18);pointer-events:none}
+.orn{position:absolute;z-index:5;color:var(--gold);font:38px Georgia,serif}.tl{top:13px;left:22px}.tr{top:13px;right:22px;transform:scaleX(-1)}.bl{bottom:13px;left:22px;transform:scaleY(-1)}.br{bottom:13px;right:22px;transform:scale(-1,-1)}
+.screen{display:none;min-height:720px;padding:55px 68px;position:relative;z-index:2}.screen.active{display:flex;flex-direction:column}.center{align-items:center;justify-content:center;text-align:center}
+.eyebrow{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--gold2)}
+h1,h2,h3{font-family:Cinzel,Georgia,serif}h1{font-size:clamp(44px,7vw,78px);line-height:.98;margin:15px 0 10px}h2{font-size:clamp(27px,4vw,43px);line-height:1.18;text-align:center;margin:22px 0}
+.gold{color:var(--gold2)}.subtitle{font:21px Georgia,serif;color:#d4c9b7}.divider{color:var(--gold);font-size:22px;letter-spacing:8px;margin:14px 0}
+.lightning{font-size:55px;color:var(--gold2);text-shadow:0 0 18px rgba(212,175,103,.4);animation:flash 1.3s infinite alternate}
+@keyframes flash{to{transform:scale(1.08);text-shadow:0 0 30px rgba(212,175,103,.7)}}
+.info{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:25px}.pill{padding:9px 14px;border:1px solid var(--line);background:#0b0b0a;color:var(--muted);font-size:12px}
+.btn{border:1px solid var(--gold);background:linear-gradient(135deg,#241f15,#090909);color:var(--gold2);padding:15px 32px;margin-top:27px;border-radius:3px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:.2s}.btn:hover{transform:translateY(-2px);background:#2a2318;box-shadow:0 0 28px rgba(212,175,103,.2)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:20px}.qnum{font-size:12px;color:var(--gold2);letter-spacing:3px;text-transform:uppercase}
+.timer{width:70px;height:70px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;color:var(--gold2);font:700 28px Cinzel,serif;position:relative}.timer small{position:absolute;bottom:7px;font:7px Inter,sans-serif;letter-spacing:2px;color:var(--muted)}.timer.danger{border-color:var(--red);color:#ffd0ca;animation:pulse .45s infinite alternate}@keyframes pulse{to{transform:scale(1.07);box-shadow:0 0 25px rgba(206,119,112,.25)}}
+.progress{height:4px;background:#29251f;margin:20px 0 8px}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#f3dca5);transition:.2s}
+.questionBox{max-width:920px;width:100%;margin:15px auto 0;padding:25px 30px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold)}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:920px;width:100%;margin:25px auto 0}.option{min-height:64px;text-align:left;padding:15px 18px;border:1px solid #2d2923;border-radius:4px;background:linear-gradient(90deg,#181714,#0d0d0c);color:#eee7da;cursor:pointer;font-size:15px;transition:.18s}.option:hover{border-color:var(--gold);transform:translateY(-2px);background:#1e1a14}.option:disabled{cursor:default}.option.correct{border-color:var(--green);background:rgba(143,189,124,.14)}.option.wrong{border-color:var(--red);background:rgba(206,119,112,.14)}.letter{display:inline-grid;place-items:center;width:28px;height:28px;border:1px solid var(--gold);border-radius:50%;color:var(--gold2);margin-right:10px;font-weight:700}
+.feedback{text-align:center;color:var(--muted);font-size:13px;min-height:24px;margin-top:15px}
+.resultScore{font:700 88px Cinzel,serif;color:var(--gold2)}.rank{font:28px Cinzel,serif;margin-top:10px}.message{color:var(--muted);max-width:700px;line-height:1.6}
+.review{margin-top:20px;width:100%;max-height:390px;overflow:auto;border:1px solid #302b24;background:#0a0a09;text-align:left}.reviewTitle{padding:14px 18px;color:var(--gold2);font:600 18px Cinzel,serif;border-bottom:1px solid #302b24}.reviewRow{padding:14px 18px;border-bottom:1px solid #24211d}.reviewQ{font-weight:600;margin-bottom:7px;color:#eee8dc}.reviewAns{font-size:13px;line-height:1.7;color:var(--muted)}.correctText{color:var(--green);font-weight:700}.wrongText{color:#e49b94;font-weight:700}.timeoutText{color:#d7b86f;font-weight:700}.roundInfo{font-size:11px;color:#8f897f;margin-top:7px;letter-spacing:1px}
+@media(max-width:720px){.screen{padding:45px 27px}.options{grid-template-columns:1fr}.card,.screen{min-height:720px}.timer{width:60px;height:60px;font-size:24px}h1{font-size:52px}}
+</style>
+</head>
+<body>
+<div class="app"><div class="card">
+<div class="orn tl">❦</div><div class="orn tr">❦</div><div class="orn bl">❦</div><div class="orn br">❦</div>
+
+<section id="start" class="screen active center">
+  <div class="lightning">⚡</div>
+  <div class="eyebrow">Black Classic • Lightning Edition</div>
+  <div class="divider">— ✦ —</div>
+  <h1>Prompt<br><span class="gold">Engineering</span></h1>
+  <div class="subtitle">The Art of Asking AI the Right Question</div>
+  <div class="divider">❦</div>
+  <div class="info">
+    <div class="pill">10 QUESTIONS</div><div class="pill">20 SECONDS</div><div class="pill">RANDOM ROUND</div><div class="pill">ANSWER REVIEW</div>
+  </div>
+  <button class="btn" onclick="startQuiz()">Start Quiz</button>
+  <div class="roundInfo">Every new round selects a fresh set of questions.</div>
+</section>
+
+<section id="quiz" class="screen">
+  <div class="top"><div class="qnum" id="qnum">Question 1 of 10</div><div class="timer" id="timer">20<small>SEC</small></div></div>
+  <div class="progress"><span id="progress"></span></div>
+  <div class="questionBox"><h2 id="question"></h2></div>
+  <div class="options" id="options"></div>
+  <div class="feedback" id="feedback"></div>
+</section>
+
+<section id="result" class="screen">
+  <div style="text-align:center">
+    <div class="eyebrow">Round Complete</div><div class="divider">— ❦ —</div>
+    <div class="resultScore" id="score">0 / 10</div>
+    <div class="rank" id="rank"></div><p class="message" id="message"></p>
+  </div>
+  <div class="review"><div class="reviewTitle">Answer Review — Your Performance</div><div id="reviewList"></div></div>
+  <div style="text-align:center"><button class="btn" onclick="startQuiz()">Play Again — New Questions</button></div>
+</section>
+</div></div>
+
+<script>
+const bank=[
+{q:"What is the main purpose of a prompt in generative AI?",o:["Give the AI instructions or context","Increase internet speed","Install an AI model","Store computer files"],a:0},
+{q:"Which prompt is the most specific?",o:["Write something about AI.","Explain AI.","Explain generative AI in 100 words for a beginner, with one real-world example.","Tell me about technology."],a:2},
+{q:"What does role prompting do?",o:["Changes the operating system","Assigns a perspective or role to guide the response","Deletes previous prompts","Makes every answer shorter"],a:1},
+{q:"Which technique provides examples to guide a model's response?",o:["Few-shot prompting","Random prompting","Silent prompting","Offline prompting"],a:0},
+{q:"What is zero-shot prompting?",o:["Giving the model no task","Asking a task without providing examples","Using exactly zero words","Running a model offline"],a:1},
+{q:"Which change usually improves an unclear prompt?",o:["Remove all context","Add clear constraints and an output format","Use random keywords","Make the request vague"],a:1},
+{q:"Which element helps define the desired structure of an AI response?",o:["Output format","Screen size","File extension","Keyboard layout"],a:0},
+{q:"Why is context useful in a prompt?",o:["It gives relevant background information for the task","It guarantees a perfect answer","It increases computer memory","It disables model limitations"],a:0},
+{q:"What is iterative prompt refinement?",o:["Deleting the AI","Improving a prompt after reviewing its output","Changing the monitor","Using the same prompt forever"],a:1},
+{q:"Which is a good prompt-engineering practice?",o:["Be clear, specific, and provide relevant constraints","Use vague instructions","Add unrelated information","Avoid stating the desired output"],a:0},
+{q:"What is a system prompt primarily used for?",o:["Defining high-level behavior and instructions for an AI assistant","Increasing screen brightness","Saving images","Connecting a printer"],a:0},
+{q:"Which prompt asks the model to return data in a predictable structure?",o:["Write anything you want.","Return the result as JSON with name and age fields.","Tell me a story.","Give me some information."],a:1},
+{q:"What is prompt chaining?",o:["Connecting multiple prompts or steps so one output helps the next step","Typing the same word repeatedly","Using several keyboards","Deleting earlier instructions"],a:0},
+{q:"Why are constraints useful in prompts?",o:["They narrow the task and reduce unwanted variation","They make every response identical","They turn off the model","They remove all context"],a:0},
+{q:"Which instruction is an example of specifying an audience?",o:["Explain photosynthesis for a 10-year-old student.","Explain photosynthesis.","Write about plants.","Give information."],a:0},
+{q:"What is an example of a useful output constraint?",o:["Use exactly 5 bullet points.","Say whatever comes to mind.","Be random.","Do not follow a format."],a:0},
+{q:"If an AI response is too broad, what should you usually do?",o:["Add scope, context, and specific requirements","Remove all instructions","Ask an unrelated question","Use fewer meaningful words"],a:0},
+{q:"What does temperature generally influence in language generation?",o:["The degree of randomness or variation in generated responses","The monitor temperature","Internet bandwidth","File storage capacity"],a:0},
+{q:"Which prompt is most likely to produce a concise response?",o:["Explain machine learning.","Explain machine learning in 3 bullet points for a beginner.","Tell me everything about machine learning.","Discuss machine learning freely."],a:1},
+{q:"What is negative instruction in prompting?",o:["Telling the model what to avoid or not include","Giving the model a compliment","Deleting the prompt","Using negative numbers"],a:0},
+{q:"Why should important instructions be unambiguous?",o:["Clear instructions reduce the chance of unintended interpretations","Ambiguity always improves creativity","It makes the model faster","It removes the need for context"],a:0},
+{q:"Which is an example of a persona prompt?",o:["Act as a senior Python tutor and explain this code to a beginner.","Python is a language.","Write code.","What is Python?"],a:0},
+{q:"What is prompt injection in an AI context?",o:["An attempt to manipulate instructions or behavior through crafted input","Adding RAM to a computer","Installing a printer","Compressing a file"],a:0},
+{q:"Which approach is best when an AI repeatedly misunderstands a task?",o:["Inspect the output and refine the prompt with clearer instructions","Keep using exactly the same prompt forever","Remove all context","Add unrelated details"],a:0},
+{q:"What is few-shot prompting?",o:["Providing a small number of examples before asking the model to perform a task","Giving no task","Using only one word","Running several computers"],a:0},
+{q:"Which prompt better controls writing style?",o:["Write about leadership.","Write a professional 150-word leadership summary in a formal tone.","Leadership.","Tell me something about leadership."],a:1},
+{q:"Why can examples be powerful in a prompt?",o:["They demonstrate the desired pattern, style, or format","They always guarantee factual accuracy","They increase RAM","They prevent all errors"],a:0},
+{q:"What is the best general pattern for a strong task prompt?",o:["Task + context + constraints + desired output","Only keywords","A vague sentence","Unrelated information"],a:0},
+{q:"Which request most clearly defines an output format?",o:["Summarize this.","Give me the main points.","Return the summary as a 5-row Markdown table.","Tell me what you think."],a:2},
+{q:"What should you do when the model gives an almost-correct response?",o:["Refine the prompt based on the specific problem in the response","Delete the model","Remove all useful context","Ignore the output"],a:0}
+];
+
+let current=0,score=0,time=20,timer=null,locked=false,userAnswers=[],round=[];
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
+function shuffle(arr){let a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startQuiz(){
+  // Pick 10 random questions. If possible, avoid the questions used in the previous round.
+  let pool=shuffle(bank);
+  if(round.length){
+    const old=new Set(round.map(x=>x.q));
+    const fresh=pool.filter(x=>!old.has(x.q));
+    pool=shuffle(fresh.concat(pool.filter(x=>old.has(x.q))));
+  }
+  round=pool.slice(0,10);
+  current=0;score=0;userAnswers=[];show("quiz");loadQuestion();
+}
+function loadQuestion(){
+  locked=false;time=20;clearInterval(timer);
+  $("timer").firstChild.textContent=time;$("timer").classList.remove("danger");
+  $("qnum").textContent=`Question ${current+1} of 10`;
+  $("progress").style.width=(current/10*100)+"%";$("feedback").textContent="";
+  const item=round[current];$("question").textContent=item.q;
+  const box=$("options");box.innerHTML="";
+  item.o.forEach((text,i)=>{
+    const b=document.createElement("button");b.className="option";
+    b.innerHTML=`<span class="letter">${String.fromCharCode(65+i)}</span>${text}`;
+    b.onclick=()=>answer(i);box.appendChild(b);
+  });
+  timer=setInterval(()=>{time--;$("timer").firstChild.textContent=time;if(time<=5)$("timer").classList.add("danger");if(time<=0){clearInterval(timer);timeOut()}},1000);
+}
+function answer(choice){
+  if(locked)return;locked=true;clearInterval(timer);
+  const item=round[current];userAnswers[current]={choice,timeout:false};
+  [...document.querySelectorAll(".option")].forEach((b,i)=>{b.disabled=true;if(i===item.a)b.classList.add("correct");if(i===choice&&i!==item.a)b.classList.add("wrong")});
+  if(choice===item.a){score++;$("feedback").textContent="✓ Correct — excellent choice."}
+  else $("feedback").textContent="✗ Incorrect — moving to the next question.";
+  setTimeout(next,850);
+}
+function timeOut(){
+  if(locked)return;locked=true;userAnswers[current]={choice:null,timeout:true};
+  document.querySelectorAll(".option").forEach(b=>b.disabled=true);
+  $("feedback").textContent="⏱ Time's up — moving to the next question.";
+  setTimeout(next,700);
+}
+function next(){current++;if(current<10)loadQuestion();else finish()}
+function finish(){
+  clearInterval(timer);$("progress").style.width="100%";show("result");
+  $("score").textContent=`${score} / 10`;
+  let rank,msg;if(score===10){rank="PROMPT MASTER";msg="Perfect! Your prompt engineering fundamentals are exceptional."}
+  else if(score>=8){rank="PROMPT EXPERT";msg="Excellent performance. Your prompts are becoming precise and purposeful."}
+  else if(score>=6){rank="PROMPT PRACTITIONER";msg="Strong foundation. Refine your techniques and keep experimenting."}
+  else if(score>=4){rank="PROMPT EXPLORER";msg="Good beginning. Review the fundamentals and sharpen your prompts."}
+  else{rank="PROMPT BEGINNER";msg="Every expert starts somewhere. Learn, practice, and try another round."}
+  $("rank").textContent=rank;$("message").textContent=msg;buildReview();
+}
+function buildReview(){
+  const list=$("reviewList");list.innerHTML="";
+  round.forEach((item,i)=>{
+    const rec=userAnswers[i]||{choice:null,timeout:true};
+    const your=rec.timeout?"No answer — time expired":item.o[rec.choice];
+    const status=rec.choice===item.a?'<span class="correctText">✓ CORRECT</span>':rec.timeout?'<span class="timeoutText">⏱ TIME OUT</span>':'<span class="wrongText">✗ INCORRECT</span>';
+    const row=document.createElement("div");row.className="reviewRow";
+    row.innerHTML=`<div class="reviewQ">${i+1}. ${item.q}</div><div class="reviewAns">Your answer: <strong>${esc(your)}</strong> &nbsp; ${status}<br>Correct answer: <strong class="correctText">${esc(item.o[item.a])}</strong></div>`;
+    list.appendChild(row);
+  });
+}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]))}
+</script>
+</body>
+</html>
