@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Explorer — Learn AI From Zero</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#060916;color:#f8fbff;overflow:hidden}
+.app{height:100vh;background:radial-gradient(circle at 10% 15%,#1d4380 0,transparent 28%),radial-gradient(circle at 90% 80%,#64266f 0,transparent 30%),#060916;position:relative}
+.stars{position:absolute;inset:0;opacity:.28;background-image:radial-gradient(#fff 1px,transparent 1px),radial-gradient(#67e8ff 1px,transparent 1px);background-size:75px 75px,125px 125px;background-position:5px 8px,40px 30px}
+header{height:72px;padding:0 25px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:5;background:#050816d9;border-bottom:1px solid #fff2;backdrop-filter:blur(12px)}
+.logo{font-size:21px;font-weight:900}.logo b{color:#58e8ff}.progress{display:flex;align-items:center;gap:12px;color:#bac6df;font-size:13px}.track{height:8px;width:220px;background:#ffffff15;border-radius:20px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,#58e8ff,#bf62ff);transition:.35s}
+main{height:calc(100vh - 72px);position:relative;z-index:2}.slide{display:none;height:100%;padding:35px clamp(22px,7vw,100px) 90px;overflow:auto}.slide.active{display:flex;flex-direction:column;justify-content:center;animation:show .35s ease}@keyframes show{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.kicker{text-transform:uppercase;letter-spacing:3px;font-size:12px;color:#58e8ff;font-weight:900}.title{font-size:clamp(39px,6vw,76px);line-height:1.02;margin:10px 0}.grad{background:linear-gradient(90deg,#fff,#58e8ff,#c66cff);color:transparent;background-clip:text;-webkit-background-clip:text}.sub{font-size:19px;line-height:1.65;color:#c7d0e4;max-width:940px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:24px}.card{background:#ffffff09;border:1px solid #ffffff16;border-radius:22px;padding:21px;transition:.2s;box-shadow:0 12px 40px #0004}.card:hover{transform:translateY(-4px);background:#ffffff0e}.icon{font-size:38px}.card h3{margin:8px 0 5px}.card p{color:#b7c2db;line-height:1.5;margin:0}
+.btn{border:0;border-radius:14px;padding:13px 20px;background:#58e8ff;color:#06101b;font-weight:900;cursor:pointer}.btn.alt{background:#ffffff0b;color:#fff;border:1px solid #fff2}.buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.tip{margin-top:20px;max-width:900px;padding:16px 18px;border-radius:16px;background:#58e8ff0d;border:1px solid #58e8ff25;color:#dbe6fa;line-height:1.5}.code{font-family:Consolas,monospace;background:#030611;border:1px solid #fff2;padding:18px;border-radius:16px;max-width:900px;margin-top:18px;color:#a8f2ff}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-top:25px}.step{background:#ffffff08;border:1px solid #fff2;border-radius:18px;padding:20px}.num{font-size:29px;color:#58e8ff;font-weight:900}
+.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:24px}.node{padding:17px 20px;border-radius:16px;background:#ffffff0a;border:1px solid #fff2;text-align:center}.arrow{font-size:25px;color:#58e8ff}
+.flipgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}.flip{height:180px;perspective:900px;cursor:pointer}.inner{height:100%;position:relative;transition:.6s;transform-style:preserve-3d}.flip.open .inner{transform:rotateY(180deg)}.front,.back{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;border:1px solid #fff2;padding:20px;background:#ffffff09}.back{transform:rotateY(180deg);background:#101a38;color:#dce5f8}
+.game{max-width:1000px;background:#ffffff09;border:1px solid #fff2;border-radius:25px;padding:25px}.gameArea{min-height:270px;margin-top:18px}.gameOptions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:15px}.gbtn{padding:16px;border-radius:15px;border:1px solid #fff2;background:#ffffff09;color:#fff;cursor:pointer;font-size:16px}.gbtn:hover{background:#ffffff17}.feedback{min-height:35px;margin-top:15px;font-weight:900}.score{color:#58e8ff;font-weight:900}.memory{display:grid;grid-template-columns:repeat(4,90px);gap:12px;margin-top:18px}.mem{height:90px;border:1px solid #fff2;background:#ffffff09;border-radius:15px;color:transparent;font-size:32px;cursor:pointer}.mem.show{color:white;background:#172145}.mem.match{color:white;background:#173f39;border-color:#48dca6}.meter{font-weight:900;font-size:18px}.choiceRow{margin-top:16px}.choice{margin:5px;padding:12px 15px;border-radius:12px;border:1px solid #fff2;background:#ffffff09;color:white;cursor:pointer}
+.nav{position:fixed;z-index:10;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:8px;background:#070c1ddd;border:1px solid #fff2;border-radius:17px;max-width:95%;overflow:auto;backdrop-filter:blur(14px)}.nav button{border:0;background:transparent;color:#aeb9d0;padding:9px 11px;border-radius:10px;white-space:nowrap;cursor:pointer}.nav button:hover{background:#fff1;color:#fff}
+@media(max-width:800px){.grid,.steps,.flipgrid,.gameOptions{grid-template-columns:1fr 1fr}.track{width:120px}.memory{grid-template-columns:repeat(4,65px)}.mem{height:65px}}@media(max-width:520px){.grid,.steps,.flipgrid,.gameOptions{grid-template-columns:1fr}.track{display:none}.title{font-size:42px}}
+</style>
+</head>
+<body>
+<div class="app"><div class="stars"></div>
+<header><div class="logo">🧭 <b>AI Explorer</b></div><div class="progress"><span id="count">1 / 15</span><div class="track"><div class="bar" id="bar"></div></div></div></header>
+
+<main>
+<!-- 1 -->
+<section class="slide active">
+<div class="kicker">Mission 01 • Start Here</div><div style="font-size:76px">🚀</div>
+<h1 class="title">Welcome to the <span class="grad">AI Explorer</span></h1>
+<p class="sub">No AI knowledge needed. We will start with the simplest idea, discover AI around us, learn how machines learn, meet Generative AI, and finish by playing—not taking a boring quiz.</p>
+<div class="buttons"><button class="btn" onclick="next()">Start the journey →</button></div>
+<div class="tip">👩‍🏫 <b>Teacher prompt:</b> “When you hear the word AI, what is the first thing you imagine?” Let the student answer before teaching.</div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+<div class="kicker">Mission 02 • Basics</div>
+<h1 class="title">First: what does <span class="grad">AI</span> mean?</h1>
+<p class="sub"><b>AI = Artificial Intelligence.</b> It is a field of computer science that builds systems able to perform tasks that normally need some human-like intelligence.</p>
+<div class="grid">
+<div class="card"><div class="icon">👀</div><h3>Recognize</h3><p>Find objects, faces, speech or patterns.</p></div>
+<div class="card"><div class="icon">🧠</div><h3>Learn</h3><p>Find useful patterns from examples and data.</p></div>
+<div class="card"><div class="icon">🎯</div><h3>Predict</h3><p>Use patterns to estimate what may happen or what an input represents.</p></div>
+</div>
+<div class="tip">⭐ Simple definition for a school student: <b>“AI is technology that helps computers do tasks that seem intelligent.”</b></div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+<div class="kicker">Mission 03 • Clear the Confusion</div>
+<h1 class="title">AI is <span class="grad">not a robot</span> 🤖</h1>
+<p class="sub">A robot is a physical machine. AI is the intelligence or software capability that can be used inside robots, phones, websites, cars and many other systems.</p>
+<div class="flow"><div class="node">🤖 Robot<br><small>Physical machine</small></div><div class="arrow">+</div><div class="node">🧠 AI software<br><small>Can recognize / predict / decide</small></div><div class="arrow">=</div><div class="node">🚗🦾 Smart system</div></div>
+<div class="grid">
+<div class="card"><h3>AI can exist without a robot</h3><p>For example, a recommendation system can run entirely as software.</p></div>
+<div class="card"><h3>A robot can exist without advanced AI</h3><p>A machine can simply follow fixed instructions.</p></div>
+<div class="card"><h3>They can work together</h3><p>A robot can use AI to understand its surroundings or make decisions.</p></div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+<div class="kicker">Mission 04 • Real World</div>
+<h1 class="title">Where do we see <span class="grad">AI?</span> 🌍</h1>
+<p class="sub">AI is already part of many everyday experiences. Tap a card to reveal what the AI may be doing.</p>
+<div class="grid">
+<div class="card" onclick="reveal('🎵 Music: analyzes patterns in listening behavior to recommend songs.')"><div class="icon">🎵</div><h3>Music</h3><p>Recommendations</p></div>
+<div class="card" onclick="reveal('📱 Phone: can use AI for speech, camera features, face recognition and spam detection.')"><div class="icon">📱</div><h3>Smartphones</h3><p>Recognition</p></div>
+<div class="card" onclick="reveal('🗺️ Maps: use data and prediction to estimate traffic and suggest routes.')"><div class="icon">🗺️</div><h3>Maps</h3><p>Prediction</p></div>
+<div class="card" onclick="reveal('🎮 Games: AI can control opponents or characters and respond to player actions.')"><div class="icon">🎮</div><h3>Games</h3><p>Decision making</p></div>
+<div class="card" onclick="reveal('📺 Streaming: recommendation systems learn patterns to suggest videos or movies.')"><div class="icon">📺</div><h3>Streaming</h3><p>Personalization</p></div>
+<div class="card" onclick="reveal('🛒 Shopping: systems can predict products you may find useful or interesting.')"><div class="icon">🛒</div><h3>Shopping</h3><p>Prediction</p></div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+<div class="kicker">Mission 05 • Data</div>
+<h1 class="title">AI needs <span class="grad">data</span> 📦</h1>
+<p class="sub">Data means information: numbers, words, images, audio, videos, measurements and many other kinds of examples.</p>
+<div class="grid">
+<div class="card"><div class="icon">🖼️</div><h3>Images</h3><p>Photos, drawings, medical images, objects.</p></div>
+<div class="card"><div class="icon">🔊</div><h3>Audio</h3><p>Speech, music, environmental sounds.</p></div>
+<div class="card"><div class="icon">🔢</div><h3>Numbers</h3><p>Prices, temperatures, scores, measurements.</p></div>
+</div>
+<div class="tip">🎯 Example: If we want an AI to recognize cats, we can train it using many labeled examples of cats and other objects.</div>
+<div class="code">DATA → PATTERNS → MODEL → PREDICTION</div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+<div class="kicker">Mission 06 • How AI Learns</div>
+<h1 class="title">How does a machine <span class="grad">learn?</span> 🧠</h1>
+<p class="sub">A simple way to imagine modern machine learning is: give the system examples, let it find patterns, then test how well it works on new examples.</p>
+<div class="steps">
+<div class="step"><div class="num">01</div><h3>Collect</h3><p>Gather useful examples.</p></div>
+<div class="step"><div class="num">02</div><h3>Prepare</h3><p>Clean and organize the data.</p></div>
+<div class="step"><div class="num">03</div><h3>Train</h3><p>Adjust the model to learn patterns.</p></div>
+<div class="step"><div class="num">04</div><h3>Test</h3><p>Check performance on new data.</p></div>
+</div>
+<div class="code">🐱 🐱 🐱 🐱 + 🐶 🐶 🐶 → learning patterns → new picture → “cat?”</div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+<div class="kicker">Mission 07 • AI Family</div>
+<h1 class="title">The AI <span class="grad">family tree</span> 🌳</h1>
+<div class="flow"><div class="node">🤖 AI<br><small>Big umbrella</small></div><div class="arrow">→</div><div class="node">📈 Machine Learning<br><small>Learn from data</small></div><div class="arrow">→</div><div class="node">🧠 Deep Learning<br><small>Neural networks</small></div><div class="arrow">→</div><div class="node">✨ Generative AI<br><small>Creates content</small></div></div>
+<div class="tip">Memory trick: <b>AI</b> is the big field. <b>Machine Learning</b> is a way to build systems that learn patterns from data. <b>Deep Learning</b> uses neural networks with many layers. <b>Generative AI</b> can generate new content.</div>
+<div class="grid">
+<div class="card"><h3>AI</h3><p>Includes many approaches to intelligent behavior.</p></div>
+<div class="card"><h3>Machine Learning</h3><p>Models learn patterns from data.</p></div>
+<div class="card"><h3>Generative AI</h3><p>Produces new text, images, audio, video or code.</p></div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+<div class="kicker">Mission 08 • Machine Learning Types</div>
+<h1 class="title">Three ways machines <span class="grad">learn</span></h1>
+<p class="sub">Tap each card to flip it and discover the idea.</p>
+<div class="flipgrid">
+<div class="flip" onclick="this.classList.toggle('open')"><div class="inner"><div class="front"><div class="icon">🏷️</div><h3>Supervised</h3><p>Click to reveal</p></div><div class="back"><h3>Supervised Learning</h3><p>Training examples have labels. Example: pictures labeled cat/dog.</p></div></div></div>
+<div class="flip" onclick="this.classList.toggle('open')"><div class="inner"><div class="front"><div class="icon">🔍</div><h3>Unsupervised</h3><p>Click to reveal</p></div><div class="back"><h3>Unsupervised Learning</h3><p>The system searches for structure or groups without provided labels.</p></div></div></div>
+<div class="flip" onclick="this.classList.toggle('open')"><div class="inner"><div class="front"><div class="icon">🏆</div><h3>Reinforcement</h3><p>Click to reveal</p></div><div class="back"><h3>Reinforcement Learning</h3><p>An agent learns through actions and feedback such as rewards or penalties.</p></div></div></div>
+</div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+<div class="kicker">Mission 09 • Neural Networks</div>
+<h1 class="title">Meet the <span class="grad">neural network</span> 🧠</h1>
+<p class="sub">Neural networks are machine-learning models made from connected computational units arranged in layers. During training, internal parameters are adjusted so predictions improve.</p>
+<div class="flow"><div class="node">Input<br>🖼️ pixels</div><div class="arrow">→</div><div class="node">Layer<br>edges</div><div class="arrow">→</div><div class="node">Layer<br>shapes</div><div class="arrow">→</div><div class="node">Output<br>🐱 cat</div></div>
+<div class="tip">🌟 A student-friendly analogy: layers can gradually transform simple information into more useful features. Deep learning usually refers to neural networks with many layers.</div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+<div class="kicker">Mission 10 • Generative AI</div>
+<h1 class="title">AI that can <span class="grad">create</span> ✨</h1>
+<p class="sub">Generative AI can produce new content from instructions. It can work with different kinds of media.</p>
+<div class="grid">
+<div class="card"><div class="icon">✍️</div><h3>Text</h3><p>Stories, explanations, summaries and ideas.</p></div>
+<div class="card"><div class="icon">🎨</div><h3>Images</h3><p>Illustrations and visual concepts from descriptions.</p></div>
+<div class="card"><div class="icon">💻</div><h3>Code</h3><p>Can help draft, explain and debug programs.</p></div>
+</div>
+<div class="code">YOUR IDEA → PROMPT → AI MODEL → GENERATED OUTPUT → HUMAN CHECKS IT</div>
+<div class="tip">⚠️ Important: AI-generated content can be incorrect or misleading. “Generated” does not mean “guaranteed true.”</div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+<div class="kicker">Mission 11 • Prompt Power</div>
+<h1 class="title">Talk to AI like a <span class="grad">director</span> 🎬</h1>
+<p class="sub">A prompt is the instruction you give an AI system. Clear prompts give the system better information about the task and desired result.</p>
+<div class="grid">
+<div class="card"><h3>🎯 Task</h3><p>What should it do?</p></div>
+<div class="card"><h3>👤 Audience</h3><p>Who is the answer for?</p></div>
+<div class="card"><h3>📐 Format</h3><p>How should the answer look?</p></div>
+</div>
+<div class="code">Weak: “Tell me about space.”<br><br>Better: “Explain the solar system to a 10-year-old in 7 simple bullet points and add one fun fact.”</div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+<div class="kicker">Mission 12 • Think Like a Scientist</div>
+<h1 class="title">Why can AI be <span class="grad">wrong?</span> ⚠️</h1>
+<div class="grid">
+<div class="card"><div class="icon">📦</div><h3>Data problems</h3><p>Training data can be incomplete, noisy or unrepresentative.</p></div>
+<div class="card"><div class="icon">🎯</div><h3>Goal problems</h3><p>A model optimizes what it was designed to optimize—not every human value.</p></div>
+<div class="card"><div class="icon">🌍</div><h3>New situations</h3><p>Real-world conditions may differ from what the system learned from.</p></div>
+</div>
+<div class="tip">🧪 Mini thought experiment: An AI learned road scenes mostly on sunny days. What might happen during heavy rain? Discuss before revealing the answer: <b>performance may drop because the new conditions differ from its training examples.</b></div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+<div class="kicker">Mission 13 • Responsible AI</div>
+<h1 class="title">Be a <span class="grad">smart AI user</span> 🛡️</h1>
+<div class="grid">
+<div class="card"><div class="icon">🔐</div><h3>Protect privacy</h3><p>Do not casually share passwords, private records or sensitive personal information.</p></div>
+<div class="card"><div class="icon">🔎</div><h3>Verify important facts</h3><p>Check information before trusting it for important decisions or school work.</p></div>
+<div class="card"><div class="icon">⚖️</div><h3>Think about fairness</h3><p>AI can reflect bias or limitations in data and system design.</p></div>
+</div>
+<div class="tip">💬 Golden rule: <b>Use AI as a helper, not as a replacement for your own thinking.</b></div>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+<div class="kicker">Mission 14 • AI Arcade</div>
+<h1 class="title">🎮 No quiz. Welcome to the <span class="grad">AI Arcade!</span></h1>
+<p class="sub">Choose a game. Each one makes the student <b>do</b> something instead of selecting boring MCQ answers.</p>
+<div class="game">
+<div class="score">Arcade Score: <span id="score">0</span></div>
+<div class="buttons"><button class="btn" onclick="startSort()">🧠 AI Sorter</button><button class="btn" onclick="startPrompt()">🧩 Prompt Builder</button><button class="btn" onclick="startMemory()">🃏 Memory Match</button><button class="btn alt" onclick="startScenario()">🎬 AI Decision Lab</button></div>
+<div id="gameArea" class="gameArea"><p class="sub">Pick a challenge to begin.</p></div>
+</div>
+</section>
+
+<!-- 15 -->
+<section class="slide">
+<div class="kicker">Mission 15 • Graduation</div><div style="font-size:70px">🏆</div>
+<h1 class="title">You are now an <span class="grad">AI Explorer!</span></h1>
+<p class="sub">You began with the basic meaning of AI and explored data, machine learning, neural networks, Generative AI, prompts and responsible use.</p>
+<div class="grid">
+<div class="card"><h3>🧠 Understand</h3><p>AI helps computers perform tasks involving intelligent behavior.</p></div>
+<div class="card"><h3>🛠️ Experiment</h3><p>Good prompts give AI a clear task, context and format.</p></div>
+<div class="card"><h3>🛡️ Think</h3><p>Always use judgment, protect privacy and verify important information.</p></div>
+</div>
+<div class="tip">🎯 Final teacher challenge: Ask the student to explain “What is AI?” in their own words without looking at the website. Then return to their first answer and compare.</div>
+<div class="buttons"><button class="btn" onclick="go(0)">↺ Restart</button></div>
+</section>
+</main>
+
+<div class="nav"><button onclick="prev()">←</button><button onclick="go(0)">Home</button><button onclick="go(1)">Basics</button><button onclick="go(3)">Real World</button><button onclick="go(5)">Learning</button><button onclick="go(7)">ML</button><button onclick="go(9)">GenAI</button><button onclick="go(13)">🎮 Game</button><button onclick="next()">→</button></div>
+</div>
+
+<script>
+const slides=[...document.querySelectorAll('.slide')];let index=0;
+function go(n){index=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,i)=>s.classList.toggle('active',i===index));document.getElementById('count').textContent=`${index+1} / ${slides.length}`;document.getElementById('bar').style.width=(index/(slides.length-1)*100)+'%'}
+function next(){go(index+1)}function prev(){go(index-1)}document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')prev()});
+function reveal(t){alert(t)}
+
+let score=0;function add(n){score+=n;document.getElementById('score').textContent=score}
+
+function startSort(){
+const a=document.getElementById('gameArea'),items=[['🎵 Song recommendation','AI'],['✏️ Pencil','NOT AI'],['📱 Face recognition','AI'],['📚 Printed book','NOT AI'],['🗺️ Traffic prediction','AI'],['🧮 Simple calculator','NOT AI']];
+let i=0,local=0;
+function render(){if(i===items.length){a.innerHTML=`<div class="meter">${local*10} points earned 🎉</div><p class="sub">AI Sorter complete! You classified everyday examples.</p><button class="btn" onclick="startSort()">Play again</button>`;add(local*10);return}
+a.innerHTML=`<div class="score">Item ${i+1} of ${items.length}</div><h2>${items[i][0]}</h2><p class="sub">Drag not required—choose the category by thinking about the technology.</p><button class="gbtn" id="ai">🤖 Uses AI</button> <button class="gbtn" id="no">🧱 Not AI</button><div class="feedback" id="fb"></div>`;
+document.getElementById('ai').onclick=()=>pick('AI');document.getElementById('no').onclick=()=>pick('NOT AI');
+function pick(v){if(v===items[i][1]){local++;document.getElementById('fb').textContent='✨ Great reasoning!'}else document.getElementById('fb').textContent='💡 Think about whether the system is using learned patterns or intelligent computation.';setTimeout(()=>{i++;render()},650)}}render()
+}
+
+function startPrompt(){
+const a=document.getElementById('gameArea'),pieces=['Explain','to a school student','gravity','in 5 simple points','using a fun example'];let selected=[];
+a.innerHTML=`<h2>🧩 Build a strong prompt</h2><p class="sub">Click the pieces in the best order: Task → Audience → Topic → Format → Detail.</p><div id="pieces" class="buttons"></div><div class="code" id="built">Your prompt will appear here...</div><button class="btn" id="check">Check my prompt</button><div class="feedback" id="fb"></div>`;
+pieces.forEach((p,i)=>{let b=document.createElement('button');b.className='gbtn';b.textContent=p;b.onclick=()=>{if(!selected.includes(i)){selected.push(i);b.disabled=true;document.getElementById('built').textContent=selected.map(k=>pieces[k]).join(' ')}};document.getElementById('pieces').appendChild(b)});
+document.getElementById('check').onclick=()=>{let good=selected.length===5&&selected.every((v,i)=>v===i);if(good){document.getElementById('fb').textContent='🏆 Excellent prompt design! +50';add(50)}else document.getElementById('fb').textContent='💡 Rearrange it so the task comes first, then audience, topic, format and detail.'}
+}
+
+function startMemory(){
+const a=document.getElementById('gameArea'),symbols=['🤖','🧠','📦','✨','🤖','🧠','📦','✨'].sort(()=>Math.random()-.5);let first=null,lock=false,matches=0;
+a.innerHTML='<h2>🃏 Memory Match</h2><p class="sub">Find all four pairs. No questions—just memory and concentration.</p><div class="memory" id="memory"></div><div class="feedback" id="fb"></div>';
+symbols.forEach(s=>{let b=document.createElement('button');b.className='mem';b.textContent=s;b.dataset.symbol=s;b.onclick=()=>flip(b);document.getElementById('memory').appendChild(b)});
+function flip(b){if(lock||b.classList.contains('show')||b.classList.contains('match'))return;b.classList.add('show');if(!first){first=b;return}lock=true;if(first.dataset.symbol===b.dataset.symbol){first.classList.add('match');b.classList.add('match');matches++;first=null;lock=false;if(matches===4){document.getElementById('fb').textContent='🏆 All pairs found! +100';add(100)}}else setTimeout(()=>{first.classList.remove('show');b.classList.remove('show');first=null;lock=false},650)}
+}
+
+function startScenario(){
+const a=document.getElementById('gameArea');let scenarios=[
+['An AI gives a school report with a strange fact.','Copy it immediately','Check the fact using reliable sources','Assume AI must know'],['An AI asks for your password to continue.','Give it the password','Share your friend’s password','Do not share it'],['You want an AI image for a school project.','Use it without thinking','Create it, then consider accuracy, ownership and context','Pretend a person made it']];
+let i=0,local=0;
+function render(){if(i===scenarios.length){a.innerHTML=`<div class="final-score">${local} / ${scenarios.length}</div><p class="sub">Decision Lab complete! +${local*20} points.</p><button class="btn" onclick="startScenario()">Replay</button>`;add(local*20);return}
+let s=scenarios[i];a.innerHTML=`<h2>🎬 Situation ${i+1}</h2><div class="code">${s[0]}</div><div class="choiceRow"><button class="choice" data-i="0">${s[1]}</button><button class="choice" data-i="1">${s[2]}</button><button class="choice" data-i="2">${s[3]}</button></div><div class="feedback" id="fb"></div>`;
+let correct=[1,2,1][i];document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{let n=+b.dataset.i;if(n===correct){local++;document.getElementById('fb').textContent='🛡️ Smart choice!'}else document.getElementById('fb').textContent='💡 Think about verification, privacy and responsible use.';setTimeout(()=>{i++;render()},700)})}render()
+}
+go(0);
+</script>
+</body>
+</html>
